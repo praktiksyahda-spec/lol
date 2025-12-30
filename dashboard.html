@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - VPS Ubuntu</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Ubuntu Logo Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23DD4814'/><circle cx='50' cy='20' r='8' fill='white'/><circle cx='75' cy='35' r='8' fill='white'/><circle cx='75' cy='65' r='8' fill='white'/><circle cx='50' cy='80' r='8' fill='white'/><circle cx='25' cy='65' r='8' fill='white'/><circle cx='25' cy='35' r='8' fill='white'/></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #0066cc;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar-user {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .back-btn {
+            background: #0066cc;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: #004999;
+            transform: translateX(-3px);
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .welcome-section {
+            background: linear-gradient(135deg, #0066cc 0%, #004999 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .welcome-section h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .welcome-section p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.12);
+        }
+
+        .card h3 {
+            color: #0066cc;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+        }
+
+        .card p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .card-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            background: #0066cc;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            background: #004999;
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            overflow-x: auto;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid #ddd;
+            font-weight: 600;
+            color: #333;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+            color: #666;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status.active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .welcome-section h1 {
+                font-size: 1.5rem;
+            }
+
+            .navbar-user {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-logo">
+                <i class="fas fa-server"></i>
+                VPS Ubuntu Dashboard
+            </div>
+            <div class="navbar-user">
+                <span id="userName">Guest</span>
+                <a href="business.html" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> Kembali ke Website
+                </a>
+                <button class="logout-btn" onclick="handleLogout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1>Selamat Datang di VPS Ubuntu!</h1>
+            <p id="welcomeText">Kelola dan pantau semua layanan cloud Anda dari sini</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid">
+            <div class="card">
+                <h3><i class="fas fa-server"></i> Server Aktif</h3>
+                <div class="card-value" id="activeServers">0</div>
+                <p>Jumlah server yang sedang berjalan</p>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-database"></i> Storage</h3>
+                <div class="card-value" id="storageUsed">0 GB</div>
+                <p>Total storage yang digunakan</p>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-signal"></i> Bandwidth</h3>
+                <div class="card-value" id="bandwidthUsed">0 TB</div>
+                <p>Bandwidth yang digunakan bulan ini</p>
+            </div>
+        </div>
+
+        <!-- Subscription Info -->
+        <div class="table-container">
+            <h2 style="margin-bottom: 20px;">Paket Berlangganan</h2>
+            <table id="subscriptionTable">
+                <thead>
+                    <tr>
+                        <th>Paket</th>
+                        <th>Harga</th>
+                        <th>Status</th>
+                        <th>IP Address</th>
+                        <th>Tanggal Berakhir</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="6" class="empty-message">Belum ada paket berlangganan</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Support Tickets -->
+        <div class="table-container">
+            <h2 style="margin-bottom: 20px;">Support Tickets Anda</h2>
+            <button class="btn btn-small" onclick="createTicket()" style="margin-bottom: 15px;">
+                <i class="fas fa-plus"></i> Buat Ticket Baru
+            </button>
+            <table id="ticketsTable">
+                <thead>
+                    <tr>
+                        <th>ID Ticket</th>
+                        <th>Judul</th>
+                        <th>Status</th>
+                        <th>Tanggal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="4" class="empty-message">Belum ada support tickets</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Billing Info -->
+        <div class="card">
+            <h3><i class="fas fa-credit-card"></i> Informasi Billing</h3>
+            <p>Total Tagihan Bulan Ini: <strong id="totalBilling">Rp 0</strong></p>
+            <p>Status Pembayaran: <span class="status active">Lunas</span></p>
+            <button class="btn btn-small" onclick="window.open('https://wa.me/082165101545', '_blank')">
+                <i class="fas fa-phone"></i> Hubungi Support
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Check if user logged in
+        window.addEventListener('load', () => {
+            const userData = JSON.parse(localStorage.getItem('user_logged_in'));
+            if (!userData) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Display user name
+            document.getElementById('userName').textContent = userData.name;
+            document.getElementById('welcomeText').textContent = `Halo ${userData.name}, selamat datang di dashboard VPS Ubuntu!`;
+            
+            // Load user data
+            loadDashboardData(userData.id);
+        });
+
+        function loadDashboardData(userId) {
+            // Get user subscriptions
+            const subscriptions = JSON.parse(localStorage.getItem('user_subscriptions')) || [];
+            const userSubscriptions = subscriptions.filter(s => s.userId === userId);
+            
+            // Calculate stats
+            let totalStorage = 0;
+            let totalBandwidth = 0;
+            let activeCount = 0;
+            let totalBilling = 0;
+            
+            userSubscriptions.forEach(sub => {
+                if (sub.status === 'active') {
+                    activeCount++;
+                    totalStorage += sub.storage || 0;
+                    totalBandwidth += sub.bandwidth || 0;
+                    totalBilling += sub.price || 0;
+                }
+            });
+            
+            // Update stats
+            document.getElementById('activeServers').textContent = activeCount;
+            document.getElementById('storageUsed').textContent = totalStorage + ' GB';
+            document.getElementById('bandwidthUsed').textContent = (totalBandwidth / 1024).toFixed(2) + ' TB';
+            document.getElementById('totalBilling').textContent = 'Rp ' + totalBilling.toLocaleString('id-ID');
+            
+            // Load subscriptions table
+            const tbody = document.querySelector('#subscriptionTable tbody');
+            if (userSubscriptions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-message">Belum ada paket berlangganan. <a href="business.html#paket">Lihat paket kami</a></td></tr>';
+            } else {
+                tbody.innerHTML = userSubscriptions.map(sub => `
+                    <tr>
+                        <td>${sub.packageName}</td>
+                        <td>Rp ${sub.price.toLocaleString('id-ID')}/bulan</td>
+                        <td><span class="status ${sub.status}">${sub.status === 'active' ? 'Aktif' : 'Nonaktif'}</span></td>
+                        <td>${sub.ipAddress || '-'}</td>
+                        <td>${sub.endDate || '-'}</td>
+                        <td><button class="btn btn-small" onclick="manageServer(${sub.id})">Kelola</button></td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function handleLogout() {
+            if (confirm('Yakin ingin logout?')) {
+                localStorage.removeItem('user_logged_in');
+                window.location.href = 'login.html';
+            }
+        }
+
+        function createTicket() {
+            const title = prompt('Judul ticket:');
+            if (!title) return;
+            
+            const description = prompt('Deskripsi masalah:');
+            if (!description) return;
+            
+            const userData = JSON.parse(localStorage.getItem('user_logged_in'));
+            const newTicket = {
+                id: 'TKT-' + Date.now(),
+                userId: userData.id,
+                title: title,
+                description: description,
+                status: 'open',
+                createdAt: new Date().toLocaleString('id-ID')
+            };
+            
+            const tickets = JSON.parse(localStorage.getItem('customer_tickets')) || [];
+            tickets.push(newTicket);
+            localStorage.setItem('customer_tickets', JSON.stringify(tickets));
+            
+            alert('✓ Ticket berhasil dibuat!');
+            location.reload();
+        }
+
+        function manageServer(serverId) {
+            alert('Fitur manajemen server coming soon!');
+        }
+    </script>
+</body>
+</html>
